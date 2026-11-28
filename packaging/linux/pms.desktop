@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Procurement Management System
+Comment=Offline procurement workflow prototype
+Exec=PMS
+Icon=pms
+Terminal=false
+Categories=Office;
