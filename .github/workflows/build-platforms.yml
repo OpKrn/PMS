@@ -1,0 +1,140 @@
+name: Build PMS for desktop and Android
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run workflow tests
+        run: python -m unittest discover -s tests -v
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependency
+        run: python -m pip install -r requirements-build.txt
+      - name: Run Windows workflow tests
+        run: python -m unittest discover -s tests -v
+      - name: Build Windows executable
+        run: pyinstaller --clean --noconfirm --onefile --windowed --name PMS --paths app app/main.py
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: PMS-Windows-x64
+          path: dist/PMS.exe
+          if-no-files-found: error
+
+  linux:
+    needs: tests
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Tk and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfuse2 python3-tk
+          python -m pip install -r requirements-build.txt
+      - name: Build Linux desktop executable
+        run: pyinstaller --clean --noconfirm --onefile --windowed --name PMS --paths app app/main.py
+      - name: Package AppImage
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
+            --output appimagetool-x86_64.AppImage
+          chmod +x appimagetool-x86_64.AppImage
+          APPIMAGETOOL="$PWD/appimagetool-x86_64.AppImage" \
+            APPIMAGE_EXTRACT_AND_RUN=1 sh packaging/linux/build-appimage.sh
+      - name: Upload Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: PMS-Linux-x86_64
+          path: dist/PMS-x86_64.AppImage
+          if-no-files-found: error
+
+  android:
+    needs: tests
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Android build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf build-essential ccache cmake libffi-dev libltdl-dev \
+            libncurses5-dev libncursesw5-dev libssl-dev libtinfo6 libtool \
+            openjdk-17-jdk pkg-config unzip zip zlib1g-dev
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "Cython==0.29.36" "buildozer==1.5.0"
+      - name: Build Android APK
+        run: |
+          buildozer android debug
+          mkdir -p dist
+          cp bin/*.apk dist/PMS-Android-arm64-debug.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PMS-Android-APK
+          path: dist/PMS-Android-arm64-debug.apk
+          if-no-files-found: error
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, android]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download platform builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: PMS-*
+          path: release-files
+          merge-multiple: true
+      - name: Publish pre-release and downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: PMS ${{ github.ref_name }}
+          prerelease: true
+          body: |
+            Platform builds for the Procurement Management System prototype.
+
+            - Windows x64: `PMS.exe`
+            - Linux x86_64: `PMS-x86_64.AppImage`
+            - Arch Linux: use `packaging/arch/PKGBUILD` from the source repository.
+            - Android arm64: `PMS-Android-arm64-debug.apk`
+
+            Desktop and Android each store data locally on that device. The applications do not sync data.
+            Android is an installable prototype APK and has not been validated on every device.
+          files: release-files/*
