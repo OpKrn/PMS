@@ -2,6 +2,7 @@ import csv
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 import sys
 
@@ -138,7 +139,7 @@ class ProcurementServiceTests(unittest.TestCase):
         audit_id = self.service.audit_events()[0]["event_id"]
         with self.assertRaises(PermissionError):
             self.service.backup_to(self.requester, Path(self.temp_dir.name) / "forbidden.sqlite3")
-        with sqlite3.connect(self.database_path) as db:
+        with closing(sqlite3.connect(self.database_path)) as db:
             with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
                 db.execute("DELETE FROM audit_events WHERE event_id = ?", (audit_id,))
 
@@ -152,7 +153,7 @@ class ProcurementServiceTests(unittest.TestCase):
             rows = list(csv.reader(file))
         self.assertEqual(rows[0][0], "Requisition")
         self.assertEqual(rows[1][1], "Replace lab chairs")
-        with sqlite3.connect(backup_path) as db:
+        with closing(sqlite3.connect(backup_path)) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM requisitions").fetchone()[0], 1)
 
     def test_purchase_order_document_escapes_supplier_and_item_text(self):
