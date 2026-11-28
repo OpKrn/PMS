@@ -4,7 +4,7 @@ import csv
 import html
 import math
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Iterator, Sequence
@@ -817,7 +817,7 @@ th,td{{border:1px solid #ccd4df;padding:10px;text-align:left}}th{{background:#ed
         destination.parent.mkdir(parents=True, exist_ok=True)
         with self._connection() as db:
             self._actor(db, actor_id, ("Administrator",))
-        with sqlite3.connect(self.database_path) as source, sqlite3.connect(destination) as target:
+        with closing(sqlite3.connect(self.database_path)) as source, closing(sqlite3.connect(destination)) as target:
             source.backup(target)
 
 
