@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.spec
+*.sqlite3
+*.db
+.DS_Store
+Documentation/
+Submission_Deliverables/
+generate_procurement_docs.py
+generate_submission_deliverables.py
+requirements-documents.txt
