@@ -1,0 +1,25 @@
+pkgname=procurement-management-system
+pkgver=1.1.0
+pkgrel=1
+pkgdesc='Offline procurement workflow prototype'
+arch=('any')
+url='https://github.com/OpKrn/PMS'
+license=('unknown')
+depends=('python' 'tk')
+makedepends=('git')
+source=("pms::git+https://github.com/OpKrn/PMS.git#tag=v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  install -d "$pkgdir/usr/share/pms"
+  cp -r "$srcdir/pms/app" "$pkgdir/usr/share/pms/app"
+  install -Dm755 "$srcdir/pms/run.py" "$pkgdir/usr/share/pms/run.py"
+  install -Dm644 "$srcdir/pms/packaging/linux/pms.desktop" \
+    "$pkgdir/usr/share/applications/pms.desktop"
+  install -Dm644 "$srcdir/pms/packaging/linux/pms.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/pms.svg"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' 'exec /usr/bin/python /usr/share/pms/run.py "$@"' \
+    > "$pkgdir/usr/bin/pms"
+  chmod 755 "$pkgdir/usr/bin/pms"
+}
