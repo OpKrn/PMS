@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusProcure · College Procurement Management System</title>
+<meta name="description" content="CampusProcure - college procurement management system. Front-end only demonstration build.">
+<style>
+
+:root{
+  --bg:#f5f7fa; --surface:#fff; --ink:#101828; --muted:#667085; --line:#e4e7ec;
+  --brand:#1d4ed8; --brand-dk:#1a3fa8; --brand-soft:#eaf0fe;
+  --nav:#0d1b2a; --nav-hi:#16293d;
+  --ok:#067647; --ok-soft:#e7f6ee; --warn:#8a5a08; --warn-soft:#fdf3dc;
+  --bad:#b42318; --bad-soft:#feecea; --purple:#5925dc; --purple-soft:#f0edfd;
+  --gold:#8a6114; --gold-soft:#fdf4e1; --teal:#0e7090; --teal-soft:#e6f4f8;
+  --r:12px; --sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em}
+h1{font-size:21px}h2{font-size:15px}h3{font-size:13.5px}
+p{margin:0}
+
+/* preview chrome */
+.chrome{background:#0b1520;color:#93a4b7;padding:9px 14px;display:flex;gap:9px;align-items:center;
+  flex-wrap:wrap;font-size:12.5px;position:relative;z-index:80}
+.chrome b{color:#fff;font-weight:600}
+.chrome button{background:#18293b;color:#a9bccf;border:1px solid #26394e;border-radius:999px;
+  padding:4px 11px;font:inherit;font-size:12px;cursor:pointer}
+.chrome button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chrome .spacer{flex:1}
+.chrome .grp{display:flex;gap:5px;flex-wrap:wrap}
+
+/* shell */
+.shell{display:flex;min-height:100vh;align-items:flex-start}
+.navcb{display:none}
+.sidebar{width:236px;flex:0 0 236px;background:var(--nav);color:#9fb2c6;position:sticky;top:0;
+  height:100vh;display:flex;flex-direction:column;padding:16px 11px 14px;overflow-y:auto}
+.s-brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:700;font-size:15px;
+  padding:2px 8px 18px;letter-spacing:-.01em}
+.s-logo{width:27px;height:27px;border-radius:8px;background:var(--brand);color:#fff;display:grid;
+  place-items:center;font-size:14px;font-weight:800}
+.s-sec{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#5e7286;
+  padding:14px 8px 6px;font-weight:700}
+.s-nav{display:flex;flex-direction:column;gap:1px}
+.s-nav a{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;color:#a9bccf;
+  font-size:13.5px;font-weight:500}
+.s-nav a:hover{background:var(--nav-hi);color:#fff;text-decoration:none}
+.s-nav a.on{background:#1b3350;color:#fff;font-weight:600;box-shadow:inset 2px 0 0 var(--brand)}
+.s-nav a .ic{width:16px;text-align:center;font-size:13px;opacity:.85}
+.s-nav a .cnt{margin-left:auto;background:#24384d;color:#cfe0f0;font-size:11px;padding:1px 7px;border-radius:99px}
+.s-foot{margin-top:auto;border-top:1px solid #1d3146;padding:11px 6px 2px;display:flex;gap:9px;align-items:center}
+.avatar{width:31px;height:31px;border-radius:50%;background:#1b3350;color:#cfe0f0;display:grid;
+  place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.s-foot .u{font-size:12.5px;line-height:1.3;color:#8ea3b8;min-width:0}
+.s-foot .u b{display:block;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.s-foot form{margin-left:auto}
+.s-foot button{background:transparent;border:1px solid #2a3f55;color:#a9bccf;border-radius:7px;
+  padding:5px 9px;font:inherit;font-size:11.5px;cursor:pointer}
+.s-foot button:hover{color:#fff;border-color:#3c5570}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar2{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:12px;padding:0 20px;position:sticky;top:0;z-index:40}
+.burger{display:none;background:#fff;border:1px solid var(--line);border-radius:8px;width:34px;height:34px;
+  font-size:15px;line-height:1;cursor:pointer;color:var(--ink)}
+.crumb{font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+.search{display:flex;align-items:center;gap:7px;background:#f4f6f9;border:1px solid var(--line);
+  border-radius:8px;padding:6px 10px;width:220px;color:var(--muted);font-size:13px}
+.search input{border:0;background:transparent;font:inherit;color:var(--ink);width:100%;outline:none}
+.iconbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  color:var(--muted);font-size:13px;cursor:pointer}
+.iconbtn.dot{position:relative}
+.iconbtn.dot:after{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;
+  background:var(--bad);border:1.5px solid #fff}
+
+.content{padding:20px 22px 44px;max-width:1280px;width:100%}
+.head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.head .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card-h{display:flex;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card-h .acts{margin-left:auto;display:flex;gap:7px;align-items:center}
+.card-b{padding:16px}
+.card-b.tight{padding:0}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:8px 13px;font:inherit;
+  font-size:13px;font-weight:600;border:1px solid transparent;cursor:pointer;background:var(--brand);
+  color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06);white-space:nowrap}
+.btn:hover{background:var(--brand-dk);color:#fff;text-decoration:none}
+.btn.sec{background:#fff;color:#344054;border-color:#d0d5dd;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.btn.sec:hover{background:#f9fafb;color:#344054}
+.btn.ok{background:var(--ok)}.btn.ok:hover{background:#05603a}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.btn.link{background:transparent;color:var(--brand);box-shadow:none;padding:4px 6px}
+
+.flash{display:flex;gap:9px;align-items:flex-start;border-radius:10px;padding:11px 13px;font-size:13px;
+  margin-bottom:14px;border:1px solid}
+.flash.ok{background:var(--ok-soft);border-color:#b7e4c9;color:#05603a}
+.flash.bad{background:var(--bad-soft);border-color:#f5c6c0;color:#912018}
+.flash .x{margin-left:auto;opacity:.5}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;box-shadow:var(--sh)}
+.stat .row{display:flex;align-items:center;gap:8px}
+.stat .k{font-size:12.5px;color:#475467;font-weight:500}
+.stat .sq{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:12px;margin-left:auto}
+.stat .v{font-size:25px;font-weight:650;letter-spacing:-.02em;margin-top:9px;font-variant-numeric:tabular-nums}
+.stat .n{font-size:12px;color:var(--muted);margin-top:1px}
+.sq.blue{background:var(--brand-soft);color:var(--brand)}
+.sq.green{background:var(--ok-soft);color:var(--ok)}
+.sq.amber{background:var(--warn-soft);color:var(--warn)}
+.sq.purple{background:var(--purple-soft);color:var(--purple)}
+
+/* budget */
+.budget{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:1px;background:var(--line);
+  border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.budget>div{background:#fff;padding:14px 16px}
+.budget .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:650}
+.budget .v{font-size:19px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:99px;background:#eef1f6;margin-top:11px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--brand)}
+.budget .fine{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#667085;
+  font-weight:650;padding:9px 16px;border-bottom:1px solid var(--line);background:#fbfcfd;white-space:nowrap}
+tbody td{padding:11px 16px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fbfcfe}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.t-main{font-weight:550;color:#101828}
+.t-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#475467}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;
+  border-radius:99px;border:1px solid transparent;white-space:nowrap}
+.badge:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+.badge.nodot:before{display:none}
+.b-sub{background:var(--brand-soft);color:#1a3fa8;border-color:#cfdcfb}
+.b-rev{background:var(--warn-soft);color:#8a5a08;border-color:#f2dfb4}
+.b-app{background:var(--ok-soft);color:#067647;border-color:#b7e4c9}
+.b-rej{background:var(--bad-soft);color:#b42318;border-color:#f5c6c0}
+.b-ord{background:var(--purple-soft);color:#5925dc;border-color:#ddd5fb}
+.b-rec{background:var(--teal-soft);color:#0e7090;border-color:#c6e6ef}
+.b-l1{background:var(--gold-soft);color:#8a6114;border-color:#f0dcb0;font-weight:700}
+.b-mut{background:#f2f4f7;color:#475467;border-color:#e4e7ec}
+.b-mut:before{display:none}
+
+/* forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12.5px;font-weight:600;color:#344054}
+label .req{color:var(--bad);margin-left:2px}
+.hint{font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:13.5px;padding:8px 11px;border:1px solid #d0d5dd;
+  border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #c7d7fe;outline-offset:0;border-color:var(--brand)}
+textarea{resize:vertical;min-height:86px}
+.err{font-size:12px;color:var(--bad)}
+.form-foot{display:flex;gap:9px;align-items:center;padding:13px 16px;border-top:1px solid var(--line);
+  background:#fbfcfd;border-radius:0 0 var(--r) var(--r)}
+.form-foot .note{font-size:12px;color:var(--muted);margin-right:auto}
+
+/* login */
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:#fff}
+.login-left{background:linear-gradient(155deg,#12263c,#0d1b2a 55%,#0a1622);color:#fff;padding:40px;
+  display:flex;flex-direction:column;gap:22px;justify-content:center}
+.login-left h2{font-size:26px;line-height:1.28;letter-spacing:-.02em;max-width:420px}
+.login-left p{color:#a8bccf;font-size:13.5px;max-width:400px}
+.lfeat{display:flex;gap:10px;font-size:13px;color:#cfdded;max-width:400px}
+.lfeat i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.1);display:grid;
+  place-items:center;font-style:normal;font-size:11px;flex:0 0 auto;margin-top:1px}
+.login-right{display:flex;align-items:center;justify-content:center;padding:40px 28px}
+.login-box{width:100%;max-width:352px}
+.login-box h1{font-size:20px;margin-bottom:4px}
+.login-box .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+.login-box form{display:flex;flex-direction:column;gap:13px}
+.demo{margin-top:20px;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:12px;
+  background:#fbfcfd;color:#475467;line-height:1.85}
+.demo b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  margin-bottom:5px}
+.demo code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:11.5px}
+
+/* detail */
+.split{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:10px 14px;font-size:13px}
+.kv dt{color:var(--muted);font-size:12.5px}
+.kv dd{margin:0;font-weight:500}
+.timeline{list-style:none;margin:0;padding:2px 0 0 3px}
+.timeline li{position:relative;padding:0 0 17px 21px;font-size:12.5px;color:var(--muted)}
+.timeline li:before{content:"";position:absolute;left:0;top:3px;width:9px;height:9px;border-radius:50%;
+  background:#d0d5dd;border:2px solid #fff;box-shadow:0 0 0 1px #d0d5dd}
+.timeline li:after{content:"";position:absolute;left:4px;top:14px;bottom:0;width:1px;background:#e4e7ec}
+.timeline li:last-child{padding-bottom:0}
+.timeline li:last-child:after{display:none}
+.timeline li.done:before{background:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.timeline li.now:before{background:var(--brand);box-shadow:0 0 0 3px #dbe6fd}
+.timeline b{display:block;color:var(--ink);font-weight:600;font-size:12.5px}
+.radios{display:flex;gap:7px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:6px;border:1px solid #d0d5dd;border-radius:8px;
+  padding:6px 10px;font-size:12.5px;cursor:pointer;font-weight:500;color:#344054}
+.radios label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:#1a3fa8;font-weight:600}
+.radios input{width:auto;margin:0;accent-color:var(--brand)}
+.note{border-left:3px solid var(--brand);background:#f8faff;padding:10px 12px;font-size:12.5px;
+  border-radius:0 7px 7px 0;color:#344054}
+.decision{display:flex;flex-direction:column;gap:11px}
+.foot{margin-top:22px;display:flex;gap:12px;font-size:11.5px;color:#98a2b3;flex-wrap:wrap}
+.foot .stamp{margin-left:auto}
+.overlay{display:none}
+
+@media (max-width:1080px){ .stats{grid-template-columns:repeat(2,1fr)} .split{grid-template-columns:1fr} }
+@media (max-width:900px){
+  .sidebar{position:fixed;left:-250px;top:0;z-index:200;transition:left .18s ease;height:100vh}
+  .navcb:checked ~ .shell .sidebar{left:0}
+  .navcb:checked ~ .shell .overlay{display:block;position:fixed;inset:0;background:rgba(16,24,40,.5);z-index:190}
+  .burger{display:grid;place-items:center}
+  .search{display:none}
+  .login-wrap{grid-template-columns:1fr}
+  .login-left{display:none}
+  .budget{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .content{padding:14px 12px 36px}
+  .stats{grid-template-columns:1fr 1fr;gap:9px}
+  .stat .v{font-size:21px}
+  .head .acts{margin-left:0;width:100%}
+  .head .acts .btn{flex:1;justify-content:center}
+  .crumb span{display:none}
+  .crumb .sep{display:none}
+  .crumb b{font-size:13.5px}
+  table.stack thead{display:none}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{border-bottom:1px solid var(--line);padding:11px 14px}
+  table.stack tr:last-child{border-bottom:0}
+  table.stack td{border:0;padding:3px 0;display:flex;gap:12px;justify-content:space-between;
+    align-items:baseline;text-align:left;font-size:12.5px}
+  table.stack td:before{content:attr(data-label);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--muted);font-weight:650;flex:0 0 auto;padding-top:1px}
+  table.stack td.cell-main:before{content:none}
+  table.stack td.cell-main{padding-bottom:6px;display:block}
+  table.stack td.num{text-align:right}
+  table.stack td.cell-act{padding-top:8px;justify-content:flex-end}
+  table.stack td.cell-act:before{content:none}
+  table.stack td.hide-sm{display:flex}
+}
+
+/* ---- application additions ---- */
+.content > .flash { max-width: 1280px; }
+.card form .card-h { border-radius: var(--r) var(--r) 0 0; }
+.kv dd { color: var(--ink); }
+.split .card { margin: 0; }
+.btn.ok { background: var(--ok); }
+.btn.ok:hover { background: #05603a; }
+td form { margin: 0; }
+.timeline li.now b { color: var(--ink); }
+
+/* ---- single-file build additions ---- */
+.screen-root { min-height: 100vh; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 500;
+  background: #0d1b2a; color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 13px;
+  box-shadow: 0 8px 24px rgba(16,24,40,.25); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.demo-note { font-size: 11.5px; color: #98a2b3; text-align: center; padding: 10px 12px 0; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.empty { text-align: center; padding: 34px 16px; }
+.empty p:first-child { font-weight: 600; }
+.stack-hint { font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="root" class="screen-root"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "campusprocure.v1";
+  var STATUSES = ["Submitted", "Under review", "Approved", "Rejected", "Ordered", "Received", "Cancelled"];
+  var CATEGORIES = ["IT hardware", "Stationery", "Lab equipment", "Furniture", "Maintenance", "Software licence", "Other"];
+  var BADGE = {
+    "Submitted": "b-sub", "Under review": "b-rev", "Approved": "b-app", "Rejected": "b-rej",
+    "Ordered": "b-ord", "Received": "b-rec", "Cancelled": "b-mut"
+  };
+  var ROLE_LABEL = { requester: "Requester", officer: "Procurement officer", approver: "Approver", finance: "Finance office" };
+
+  var DB = null;
+
+  // ------------------------------------------------------------------ utils
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function money(value) {
+    var n = Math.round(Number(value) || 0);
+    var sign = n < 0 ? "-" : "";
+    var digits = String(Math.abs(n));
+    if (digits.length <= 3) return "\u20b9 " + sign + digits;
+    var head = digits.slice(0, -3), tail = digits.slice(-3), parts = [];
+    while (head.length > 2) { parts.unshift(head.slice(-2)); head = head.slice(0, -2); }
+    if (head) parts.unshift(head);
+    return "\u20b9 " + sign + parts.join(",") + "," + tail;
+  }
+
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  function fmtDate(iso) {
+    if (!iso) return "\u2014";
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return "\u2014";
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return String(d.getDate()).padStart(2, "0") + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function addDays(iso, days) {
+    var d = new Date(iso + "T00:00:00");
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function hash(text) {
+    // Demonstration only: a browser-side check, not real security.
+    var h = 5381;
+    for (var i = 0; i < text.length; i++) { h = ((h << 5) + h + text.charCodeAt(i)) >>> 0; }
+    return "h" + h.toString(16);
+  }
+
+  function badge(status) {
+    return '<span class="badge ' + (BADGE[status] || "b-mut") + '">' + esc(status) + "</span>";
+  }
+
+  function nextId(list) {
+    return list.reduce(function (max, item) { return Math.max(max, item.id); }, 0) + 1;
+  }
+
+  function toast(message) {
+    var el = document.getElementById("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+
+  // ------------------------------------------------------------------ storage
+  function blankDB() {
+    return { departments: [], users: [], vendors: [], requisitions: [], quotations: [], orders: [], session: null };
+  }
+
+  var storageWarned = false;
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+    catch (e) {
+      if (!storageWarned) {
+        storageWarned = true;
+        toast("This browser blocks storage here, so data resets on refresh. Host it over http (GitHub Pages) to keep records.");
+      }
+    }
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.departments && parsed.users) return parsed;
+      } catch (e) { /* fall through to a fresh seed */ }
+    }
+    DB = blankDB();
+    seed();
+    save();
+    return DB;
+  }
+
+  function seed() {
+    var year = new Date().getFullYear();
+    DB.departments = [
+      { id: 1, code: "CSE", name: "Computer Science", annual: 1200000, committed: 0 },
+      { id: 2, code: "ECE", name: "Electronics & Communication", annual: 900000, committed: 0 },
+      { id: 3, code: "MECH", name: "Mechanical Engineering", annual: 800000, committed: 0 }
+    ];
+    DB.users = [
+      { id: 1, name: "Karan Shaw", email: "requester@campus.test", hash: hash("campus123"), role: "requester", deptId: 1 },
+      { id: 2, name: "R. Banerjee", email: "officer@campus.test", hash: hash("campus123"), role: "officer", deptId: 1 },
+      { id: 3, name: "A. Ghosh", email: "approver@campus.test", hash: hash("campus123"), role: "approver", deptId: 1 }
+    ];
+    DB.vendors = [
+      { id: 1, name: "Nova Infotech", category: "IT hardware", gstin: "19AAACN1234F1Z5", email: "sales@novainfotech.in", phone: "+91 98300 11223", status: "Active" },
+      { id: 2, name: "Sunrise Peripherals", category: "IT hardware", gstin: "19AABCS5678G1Z2", email: "orders@sunriseper.in", phone: "+91 98311 44556", status: "Active" },
+      { id: 3, name: "Metro Systems", category: "Lab equipment", gstin: "19AACCM9012H1Z8", email: "desk@metrosys.co.in", phone: "+91 98322 77889", status: "Active" }
+    ];
+
+    var samples = [
+      ["A4 paper reams x40", "Stationery", 11600, "Received", -18],
+      ["Projector lamp replacement", "Maintenance", 22000, "Received", -14],
+      ["Digital multimeter", "Lab equipment", 9800, "Rejected", -11],
+      ["Whiteboard markers, box of 50", "Stationery", 3250, "Under review", -9],
+      ["12 GB RAM modules x8", "IT hardware", 124000, "Approved", -7],
+      ["Laser printer toner", "Stationery", 18400, "Submitted", -3]
+    ];
+
+    DB.requisitions = [];
+    DB.quotations = [];
+    DB.orders = [];
+
+    samples.forEach(function (sample, index) {
+      var title = sample[0], category = sample[1], cost = sample[2], status = sample[3], offset = sample[4];
+      var req = {
+        id: index + 1,
+        number: "REQ-" + year + "-" + String(index + 1).padStart(3, "0"),
+        requesterId: 1, deptId: 1, title: title,
+        justification: "Raised for the department's routine requirement.",
+        category: category, estimatedCost: cost,
+        neededBy: addDays(today(), 20), status: status, officerNote: "",
+        createdAt: addDays(today(), offset)
+      };
+      DB.requisitions.push(req);
+
+      if (status === "Under review" || status === "Approved") {
+        DB.vendors.slice(0, 3).forEach(function (vendor, vi) {
+          DB.quotations.push({
+            id: DB.quotations.length + 1, requisitionId: req.id, vendorId: vendor.id,
+            amount: Math.round(cost * (1 + vi * 0.03)), deliveryDays: 4 + vi * 2,
+            note: "Quotation received by e-mail.", recordedBy: 2, recordedAt: addDays(today(), offset + 1)
+          });
+        });
+      }
+      if (status === "Approved") req.officerNote = "Approved against L1.";
+    });
+    DB.session = null;
+  }
+
+  // ------------------------------------------------------------------ lookups
+  function me() { return DB.users.find(function (u) { return u.id === DB.session; }) || null; }
+  function dept(id) { return DB.departments.find(function (d) { return d.id === id; }) || null; }
+  function user(id) { return DB.users.find(function (u) { return u.id === id; }) || null; }
+  function vendor(id) { return DB.vendors.find(function (v) { return v.id === id; }) || null; }
+  function requisition(id) { return DB.requisitions.find(function (r) { return r.id === id; }) || null; }
+  function quotesOf(reqId) { return DB.quotations.filter(function (q) { return q.requisitionId === reqId; }); }
+  function orderOf(reqId) { return DB.orders.find(function (o) { return o.requisitionId === reqId; }) || null; }
+  function available(d) { return d.annual - d.committed; }
+  function isStaff(u) { return u && (u.role === "officer" || u.role === "approver"); }
+  function initials(name) {
+    var parts = String(name).trim().split(/\s+/);
+    return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase()
+      : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function visibleRequisitions(u) {
+    if (isStaff(u) || u.role === "finance") return DB.requisitions.slice();
+    return DB.requisitions.filter(function (r) { return r.requesterId === u.id; });
+  }
+
+  function comparative(reqId) {
+    var list = quotesOf(reqId).slice().sort(function (a, b) {
+      return a.amount - b.amount || a.deliveryDays - b.deliveryDays;
+    });
+    var lowest = list.length ? list[0].amount : 0;
+    return list.map(function (q, i) {
+      return { rank: "L" + (i + 1), lowest: i === 0, quote: q, difference: q.amount - lowest };
+    });
+  }
+
+  // ------------------------------------------------------------------ domain rules
+  function createRequisition(form) {
+    var u = me();
+    var title = (form.title || "").trim();
+    var justification = (form.justification || "").trim();
+    var cost = Number(form.estimatedCost);
+    if (!title) return { error: "Title is required." };
+    if (!justification) return { error: "Justification is required." };
+    if (CATEGORIES.indexOf(form.category) === -1) return { error: "Choose a category." };
+    if (!isFinite(cost) || cost <= 0) return { error: "Estimated cost must be greater than zero." };
+    if (form.neededBy && !/^\d{4}-\d{2}-\d{2}$/.test(form.neededBy)) return { error: "Needed-by date is not valid." };
+    if (!u.deptId) return { error: "Your account has no department." };
+
+    var year = new Date().getFullYear();
+    var count = DB.requisitions.filter(function (r) { return r.number.indexOf("REQ-" + year + "-") === 0; }).length;
+    var req = {
+      id: nextId(DB.requisitions),
+      number: "REQ-" + year + "-" + String(count + 1).padStart(3, "0"),
+      requesterId: u.id, deptId: u.deptId, title: title, justification: justification,
+      category: form.category, estimatedCost: cost, neededBy: form.neededBy || null,
+      status: "Submitted", officerNote: "", createdAt: today()
+    };
+    DB.requisitions.push(req);
+    save();
+    return { ok: req };
+  }
+
+  function addQuotation(reqId, form) {
+    var req = requisition(reqId);
+    if (!req) return { error: "Unknown requisition." };
+    var v = vendor(Number(form.vendorId));
+    if (!v) return { error: "Choose a vendor to record a quotation against." };
+    if (v.status !== "Active") return { error: v.name + " is blacklisted and cannot quote." };
+    var amount = Number(form.amount);
+    if (!isFinite(amount) || amount <= 0) return { error: "Quotation amount must be greater than zero." };
+    if (quotesOf(reqId).some(function (q) { return q.vendorId === v.id; })) {
+      return { error: v.name + " already has a quotation on this requisition." };
+    }
+    DB.quotations.push({
+      id: nextId(DB.quotations), requisitionId: reqId, vendorId: v.id, amount: amount,
+      deliveryDays: Math.max(1, Number(form.deliveryDays) || 7), note: (form.note || "").trim(),
+      recordedBy: me().id, recordedAt: today()
+    });
+    if (req.status === "Submitted") req.status = "Under review";
+    save();
+    return { ok: "Quotation from " + v.name + " recorded." };
+  }
+
+  function decide(reqId, decision, note) {
+    var req = requisition(reqId);
+    var u = me();
+    if (!req) return { error: "Unknown requisition." };
+    var map = { review: "Under review", approve: "Approved", reject: "Rejected" };
+    if (!map[decision]) return { error: "Invalid decision value." };
+    if (req.status === "Ordered" || req.status === "Received") {
+      return { error: "This requisition is already " + req.status.toLowerCase() + "." };
+    }
+    if (map[decision] === "Approved" && u.role !== "approver") {
+      return { error: "Only the approver can sanction a purchase." };
+    }
+    req.status = map[decision];
+    if (note) req.officerNote = note;
+    save();
+    return { ok: "Decision recorded: requisition " + req.status.toLowerCase() + "." };
+  }
+
+  function issueOrder(reqId, quotationId) {
+    var req = requisition(reqId);
+    if (!req) return { error: "Unknown requisition." };
+    if (orderOf(reqId)) return { error: "A purchase order already exists for this requisition." };
+    if (req.status !== "Approved") return { error: "Only an approved requisition can be ordered." };
+    var quote = quotesOf(reqId).find(function (q) { return q.id === Number(quotationId); });
+    if (!quote) return { error: "Choose one of this requisition's quotations." };
+    var d = dept(req.deptId);
+    if (quote.amount > available(d)) {
+      return { error: "Order of " + money(quote.amount) + " exceeds the " + d.code +
+        " available balance of " + money(available(d)) + "." };
+    }
+    var year = new Date().getFullYear();
+    var count = DB.orders.filter(function (o) { return o.poNumber.indexOf("PO-" + year + "-") === 0; }).length;
+    DB.orders.push({
+      id: nextId(DB.orders), poNumber: "PO-" + year + "-" + String(count + 1).padStart(4, "0"),
+      requisitionId: reqId, quotationId: quote.id, vendorId: quote.vendorId, amount: quote.amount,
+      issuedOn: today(), status: "Issued", receivedOn: null
+    });
+    d.committed += quote.amount;
+    req.status = "Ordered";
+    save();
+    return { ok: "Purchase order issued and " + money(quote.amount) + " committed." };
+  }
+
+  function receiveOrder(orderId) {
+    var order = DB.orders.find(function (o) { return o.id === Number(orderId); });
+    if (!order) return { error: "Unknown purchase order." };
+    if (order.status === "Received") return { error: "That order is already marked received." };
+    order.status = "Received";
+    order.receivedOn = today();
+    var req = requisition(order.requisitionId);
+    if (req) req.status = "Received";
+    save();
+    return { ok: order.poNumber + " marked received; the requisition is closed." };
+  }
+
+  function toggleVendor(id) {
+    var v = vendor(Number(id));
+    if (!v) return { error: "Unknown vendor." };
+    v.status = v.status === "Active" ? "Blacklisted" : "Active";
+    save();
+    return { ok: v.name + " is now " + v.status.toLowerCase() + "." };
+  }
+
+  function addVendor(form) {
+    var name = (form.name || "").trim();
+    var gstin = (form.gstin || "").trim().toUpperCase();
+    if (!name) return { error: "Vendor name is required." };
+    if (CATEGORIES.indexOf(form.category) === -1) return { error: "Choose a category." };
+    if (gstin.length !== 15) return { error: "GSTIN must be exactly 15 characters." };
+    DB.vendors.push({
+      id: nextId(DB.vendors), name: name, category: form.category, gstin: gstin,
+      email: (form.email || "").trim(), phone: (form.phone || "").trim(), status: "Active"
+    });
+    save();
+    return { ok: name + " registered." };
+  }
+
+  // ------------------------------------------------------------------ shell
+  function flashBlock(message, kind) {
+    if (!message) return "";
+    return '<div class="flash ' + (kind || "ok") + '"><span>' + esc(message) + '</span><span class="x">&times;</span></div>';
+  }
+
+  function navLink(href, icon, text, active, count) {
+    return '<a href="' + href + '" class="' + (active ? "on" : "") + '">' +
+      '<span class="ic">' + icon + "</span> " + text +
+      (count != null ? ' <span class="cnt">' + count + "</span>" : "") + "</a>";
+  }
+
+  function shell(active, crumb, body, flash) {
+    var u = me();
+    var d = u.deptId ? dept(u.deptId) : null;
+    var staff = isStaff(u);
+    var myReqs = visibleRequisitions(u);
+    var openOrders = DB.orders.filter(function (o) { return o.status === "Issued"; }).length;
+
+    var nav = "";
+    if (staff) {
+      nav += navLink("#/desk", "&#9638;", "Procurement desk", active === "desk");
+      nav += navLink("#/requisitions", "&#9636;", "All requisitions", active === "requisitions");
+    } else {
+      nav += navLink("#/dashboard", "&#9638;", "Dashboard", active === "dashboard");
+      nav += navLink("#/requisitions", "&#9636;", u.role === "finance" ? "All requisitions" : "My requisitions", active === "requisitions");
+    }
+    nav += navLink("#/vendors", "&#9637;", "Vendors", active === "vendors");
+    nav += navLink("#/orders", "&#9639;", "Purchase orders", active === "orders", openOrders || null);
+
+    return '' +
+      '<input type="checkbox" class="navcb" id="navtoggle">' +
+      '<div class="shell">' +
+        '<aside class="sidebar">' +
+          '<div class="s-brand"><span class="s-logo">C</span> CampusProcure</div>' +
+          '<div class="s-sec">Workspace</div>' +
+          '<nav class="s-nav">' + nav + '</nav>' +
+          '<div class="s-sec">Account</div>' +
+          '<nav class="s-nav">' +
+            navLink("#/dashboard", "&#9678;", "Department budget", active === "dashboard") +
+            '<a href="#/about"><span class="ic">&#9881;</span> About CampusProcure</a>' +
+            '<a href="#" onclick="App.reset();return false;"><span class="ic">&#8635;</span> Reset demo data</a>' +
+          '</nav>' +
+          '<div class="s-foot">' +
+            '<div class="avatar">' + initials(u.name) + '</div>' +
+            '<div class="u"><b>' + esc(u.name) + '</b>' + ROLE_LABEL[u.role] + (d ? " &middot; " + d.code : "") + '</div>' +
+            '<form><button type="button" onclick="App.logout()">Out</button></form>' +
+          '</div>' +
+        '</aside>' +
+        '<label class="overlay" for="navtoggle"></label>' +
+        '<div class="main">' +
+          '<div class="topbar2">' +
+            '<label class="burger" for="navtoggle">&#9776;</label>' +
+            '<div class="crumb">' + crumb + '</div>' +
+            '<div class="tb-right">' +
+              '<form class="search" onsubmit="App.search(event)">' +
+                '<span>&#9906;</span><input id="globalSearch" placeholder="Search requisitions&hellip;">' +
+              '</form>' +
+              '<span class="badge b-mut">' + ROLE_LABEL[u.role] + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="content">' +
+            (flash || "") + body +
+            '<div class="foot"><span>CampusProcure v1.0 &middot; front-end build &middot; data saved in this browser</span>' +
+            '<span class="stamp">build 2026-12-14</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function head(title, sub, actions) {
+    return '<div class="head"><div><h1>' + title + '</h1><div class="sub">' + sub + '</div></div>' +
+      '<div class="acts">' + (actions || "") + "</div></div>";
+  }
+
+  // ------------------------------------------------------------------ screens
+  function loginScreen(message, kind) {
+    return '' +
+      '<div class="login-wrap">' +
+        '<div class="login-left">' +
+          '<div class="s-brand"><span class="s-logo">C</span> CampusProcure</div>' +
+          '<h2>Every purchase, one tracked workflow.</h2>' +
+          '<p>Requisition, quotation, comparison, order and receipt for the whole college &mdash; with the department budget checked at every step.</p>' +
+          '<div class="lfeat"><i>1</i><span>Raise a requisition in one sitting and follow its status.</span></div>' +
+          '<div class="lfeat"><i>2</i><span>Vendor quotations ranked automatically, L1 marked.</span></div>' +
+          '<div class="lfeat"><i>3</i><span>No order can cross the department\'s available balance.</span></div>' +
+          '<div style="font-size:11.5px;color:#7d92a8;margin-top:6px">College Procurement Management System &middot; v1.0</div>' +
+        '</div>' +
+        '<div class="login-right"><div class="login-box">' +
+          '<h1>Sign in</h1><p class="sub">Use your college e-mail address.</p>' +
+          (message ? flashBlock(message, kind) : "") +
+          '<form onsubmit="App.login(event)">' +
+            '<div class="field"><label for="email">E-mail address<span class="req">*</span></label>' +
+              '<input id="email" type="email" required value="requester@campus.test"></div>' +
+            '<div class="field"><label for="password">Password<span class="req">*</span></label>' +
+              '<input id="password" type="password" required value="campus123"></div>' +
+            '<button class="btn" type="submit" style="justify-content:center;margin-top:3px">Sign in</button>' +
+          '</form>' +
+          '<div style="font-size:12.5px;color:var(--muted);margin-top:13px">New staff member? <a href="#/register">Create an account</a></div>' +
+          '<div class="demo"><b>Demonstration accounts</b>' +
+            'Requester <code>requester@campus.test</code><br>' +
+            'Officer <code>officer@campus.test</code><br>' +
+            'Approver <code>approver@campus.test</code><br>' +
+            'Password for all three <code>campus123</code></div>' +
+          '<div class="demo-note">Front-end build: every record is kept in this browser only.</div>' +
+        '</div></div>' +
+      '</div>';
+  }
+
+  function registerScreen(message, kind, form) {
+    form = form || {};
+    var options = DB.departments.map(function (d) {
+      return '<option value="' + d.id + '"' + (String(form.deptId) === String(d.id) ? " selected" : "") + ">" +
+        esc(d.name) + " (" + esc(d.code) + ")</option>";
+    }).join("");
+    return '' +
+      '<div class="login-wrap">' +
+        '<div class="login-left">' +
+          '<div class="s-brand"><span class="s-logo">C</span> CampusProcure</div>' +
+          '<h2>Create your staff account.</h2>' +
+          '<p>Every account starts with the requester role. The purchase cell grants officer and approver rights separately.</p>' +
+          '<div class="lfeat"><i>1</i><span>One account per staff member.</span></div>' +
+          '<div class="lfeat"><i>2</i><span>Your department decides the budget your requisitions draw on.</span></div>' +
+        '</div>' +
+        '<div class="login-right"><div class="login-box">' +
+          '<h1>Create an account</h1><p class="sub">For teaching and non-teaching staff.</p>' +
+          (message ? flashBlock(message, kind) : "") +
+          '<form onsubmit="App.register(event)">' +
+            '<div class="field"><label for="rname">Full name<span class="req">*</span></label>' +
+              '<input id="rname" required value="' + esc(form.name || "") + '"></div>' +
+            '<div class="field"><label for="remail">E-mail address<span class="req">*</span></label>' +
+              '<input id="remail" type="email" required value="' + esc(form.email || "") + '"></div>' +
+            '<div class="field"><label for="rdept">Department<span class="req">*</span></label>' +
+              '<select id="rdept" required>' + options + "</select></div>" +
+            '<div class="field"><label for="rpass">Password<span class="req">*</span></label>' +
+              '<input id="rpass" type="password" required minlength="8">' +
+              '<div class="hint">At least 8 characters.</div></div>' +
+            '<button class="btn" type="submit" style="justify-content:center;margin-top:3px">Create account</button>' +
+          '</form>' +
+          '<div style="font-size:12.5px;color:var(--muted);margin-top:13px">Already registered? <a href="#/login">Sign in</a></div>' +
+        '</div></div>' +
+      '</div>';
+  }
+
+  function dashboardScreen(message, kind) {
+    var u = me();
+    var d = u.deptId ? dept(u.deptId) : null;
+    var list = visibleRequisitions(u);
+    var waiting = list.filter(function (r) { return r.status === "Submitted" || r.status === "Under review"; });
+    var withOrder = list.filter(function (r) { return orderOf(r.id); });
+    var recent = list.slice().sort(function (a, b) { return (b.createdAt || "").localeCompare(a.createdAt || ""); }).slice(0, 5);
+
+    var stats = '<div class="stats">' +
+      stat("Requisitions", list.length, "raised in total", "blue", "&#9636;") +
+      stat("Awaiting decision", waiting.length, "submitted or under review", "amber", "&#9687;") +
+      stat("Orders raised", withOrder.length, "purchase orders", "purple", "&#9639;") +
+      stat("Available balance", d ? money(available(d)) : "\u2014", d ? "of " + money(d.annual) : "", "green", "&#8377;") +
+      "</div>";
+
+    var budget = "";
+    if (d) {
+      var pct = d.annual ? Math.min(100, Math.round(d.committed * 100 / d.annual)) : 0;
+      budget = '<div class="card" style="margin-bottom:14px">' +
+        '<div class="card-h"><h2>Department budget</h2><span class="badge b-mut">' + esc(d.code) + "</span>" +
+        '<div class="acts"><span class="hint">' + esc(d.name) + "</span></div></div>" +
+        '<div class="budget">' +
+          '<div><div class="k">Annual budget</div><div class="v">' + money(d.annual) + "</div>" +
+            '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
+            '<div class="fine">' + pct + "% committed this year</div></div>" +
+          '<div><div class="k">Committed</div><div class="v">' + money(d.committed) + "</div>" +
+            '<div class="fine">sum of the orders raised</div></div>' +
+          '<div><div class="k">Available</div><div class="v" style="color:var(--ok)">' + money(available(d)) + "</div>" +
+            '<div class="fine">checked again when an order is issued</div></div>' +
+        "</div></div>";
+    }
+
+    var rows = recent.map(function (r) {
+      return "<tr>" +
+        '<td class="cell-main"><div class="t-main">' + esc(r.title) + "</div>" +
+          '<div class="t-sub">' + esc(r.number) + " &middot; " + esc(user(r.requesterId).name) + "</div></td>" +
+        '<td class="hide-sm" data-label="Category">' + esc(r.category) + "</td>" +
+        '<td class="num" data-label="Estimated">' + money(r.estimatedCost) + "</td>" +
+        '<td class="hide-sm" data-label="Raised">' + fmtDate(r.createdAt) + "</td>" +
+        '<td data-label="Status">' + badge(r.status) + "</td>" +
+        '<td class="cell-act"><a href="#/requisitions/' + r.id + '">Open</a></td></tr>';
+    }).join("");
+
+    var table = recent.length
+      ? '<table class="stack"><thead><tr><th>Requisition</th><th class="hide-sm">Category</th>' +
+        '<th class="num">Estimated</th><th class="hide-sm">Raised</th><th>Status</th><th></th></tr></thead><tbody>' +
+        rows + "</tbody></table>"
+      : '<div class="card-b empty"><p>No requisitions yet</p>' +
+        '<p class="hint" style="margin-top:4px">Raise the first one and it will appear here with its status.</p>' +
+        '<a class="btn" href="#/requisitions/new" style="margin-top:14px">+ Raise requisition</a></div>';
+
+    var body = head("Hello, " + esc(u.name.split(" ")[0]),
+        (d ? esc(d.name) : "No department") + " &middot; " + ROLE_LABEL[u.role],
+        '<a class="btn sec" href="#/orders">View orders</a><a class="btn" href="#/requisitions/new">+ Raise requisition</a>') +
+      stats + budget +
+      '<div class="card"><div class="card-h"><h2>Recent requisitions</h2>' +
+      '<div class="acts"><a class="btn sec sm" href="#/requisitions">See all</a></div></div>' +
+      '<div class="card-b tight">' + table + "</div></div>";
+
+    return shell("dashboard", "<span>Workspace</span><span class='sep'>/</span><b>Dashboard</b>", body,
+      message ? flashBlock(message, kind) : "");
+  }
+
+  function stat(k, v, note, tone, icon) {
+    return '<div class="stat"><div class="row"><span class="k">' + k + '</span>' +
+      '<span class="sq ' + tone + '">' + icon + "</span></div>" +
+      '<div class="v">' + v + '</div><div class="n">' + note + "</div></div>";
+  }
+
+  function requisitionsScreen(query) {
+    var u = me();
+    var q = (query.q || "").toLowerCase();
+    var status = query.status || "";
+    var category = query.category || "";
+    var list = visibleRequisitions(u).filter(function (r) {
+      if (q && (r.title + " " + r.number).toLowerCase().indexOf(q) === -1) return false;
+      if (status && r.status !== status) return false;
+      if (category && r.category !== category) return false;
+      return true;
+    }).sort(function (a, b) { return (b.createdAt || "").localeCompare(a.createdAt || ""); });
+
+    var rows = list.map(function (r) {
+      return "<tr>" +
+        '<td class="cell-main"><div class="t-main">' + esc(r.title) + "</div>" +
+          '<div class="t-sub">' + esc(r.number) + " &middot; " + esc(dept(r.deptId).code) + "</div></td>" +
+        '<td class="hide-sm" data-label="Category">' + esc(r.category) + "</td>" +
+        '<td class="num" data-label="Estimated">' + money(r.estimatedCost) + "</td>" +
+        '<td class="hide-sm" data-label="Needed by">' + fmtDate(r.neededBy) + "</td>" +
+        '<td data-label="Status">' + badge(r.status) + "</td>" +
+        '<td class="cell-act"><a href="#/requisitions/' + r.id + '">Open</a></td></tr>';
+    }).join("");
+
+    var filters = '<div class="card" style="margin-bottom:14px"><form class="card-b" onsubmit="App.filter(event)" ' +
+      'style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">' +
+      '<div class="field" style="flex:1;min-width:190px"><label for="fq">Search</label>' +
+        '<input id="fq" placeholder="Title or requisition number" value="' + esc(query.q || "") + '"></div>' +
+      '<div class="field" style="min-width:160px"><label for="fs">Status</label><select id="fs">' +
+        '<option value="">All statuses</option>' +
+        STATUSES.map(function (s) { return '<option value="' + s + '"' + (status === s ? " selected" : "") + ">" + s + "</option>"; }).join("") +
+        "</select></div>" +
+      '<div class="field" style="min-width:160px"><label for="fc">Category</label><select id="fc">' +
+        '<option value="">All categories</option>' +
+        CATEGORIES.map(function (c) { return '<option value="' + c + '"' + (category === c ? " selected" : "") + ">" + c + "</option>"; }).join("") +
+        "</select></div>" +
+      '<button class="btn sec" type="submit">Apply</button></form></div>';
+
+    var table = list.length
+      ? '<table class="stack"><thead><tr><th>Requisition</th><th class="hide-sm">Category</th>' +
+        '<th class="num">Estimated</th><th class="hide-sm">Needed by</th><th>Status</th><th></th></tr></thead><tbody>' +
+        rows + "</tbody></table>"
+      : '<div class="card-b empty"><p>Nothing matches</p>' +
+        '<p class="hint" style="margin-top:4px">Clear the filters, or raise a new requisition.</p></div>';
+
+    var body = head(isStaff(u) || u.role === "finance" ? "All requisitions" : "My requisitions",
+        list.length + " record" + (list.length === 1 ? "" : "s") + " &middot; newest first",
+        '<a class="btn" href="#/requisitions/new">+ Raise requisition</a>') +
+      filters +
+      '<div class="card"><div class="card-h"><h2>Results</h2>' +
+      '<span class="badge b-mut">' + list.length + " requisitions</span></div>" +
+      '<div class="card-b tight">' + table + "</div></div>";
+
+    return shell("requisitions", "<span>Workspace</span><span class='sep'>/</span><b>Requisitions</b>", body);
+  }
+
+  function newRequisitionScreen(message, kind, form) {
+    form = form || {};
+    var u = me();
+    var d = u.deptId ? dept(u.deptId) : null;
+    var options = CATEGORIES.map(function (c) {
+      return '<option value="' + c + '"' + (form.category === c ? " selected" : "") + ">" + c + "</option>";
+    }).join("");
+
+    var body = head("Raise a requisition",
+        "It reaches the purchase cell as <b>Submitted</b> and you can track it from here.",
+        '<a class="btn sec" href="#/requisitions">Cancel</a>') +
+      (message ? flashBlock(message, kind) : "") +
+      '<div class="card"><form onsubmit="App.createRequisition(event)">' +
+        '<div class="card-h"><h2>Request details</h2>' +
+        (d ? '<span class="badge b-mut">' + esc(d.code) + " &middot; " + money(available(d)) + " available</span>" : "") + "</div>" +
+        '<div class="card-b"><div class="form-grid">' +
+          '<div class="field full"><label for="title">Title<span class="req">*</span></label>' +
+            '<input id="title" required maxlength="160" value="' + esc(form.title || "") + '">' +
+            '<div class="hint">Short and specific &mdash; it is the line the officer sees in the queue.</div></div>' +
+          '<div class="field"><label for="category">Category<span class="req">*</span></label>' +
+            '<select id="category" required>' + options + "</select></div>" +
+          '<div class="field"><label for="neededBy">Needed by<span class="req">*</span></label>' +
+            '<input id="neededBy" type="date" value="' + esc(form.neededBy || "") + '"></div>' +
+          '<div class="field"><label for="estimatedCost">Estimated cost (&#8377;)<span class="req">*</span></label>' +
+            '<input id="estimatedCost" inputmode="decimal" required value="' + esc(form.estimatedCost || "") + '">' +
+            '<div class="hint">The final figure comes from the L1 quotation.</div></div>' +
+          '<div class="field"><label>Department</label>' +
+            '<input value="' + esc(d ? d.name + " (" + d.code + ")" : "Not set") + '" disabled style="background:#f9fafb;color:var(--muted)">' +
+            '<div class="hint">Taken from your account.</div></div>' +
+          '<div class="field full"><label for="justification">Justification<span class="req">*</span></label>' +
+            '<textarea id="justification" required>' + esc(form.justification || "") + "</textarea>" +
+            '<div class="hint">Why the college should spend this money &mdash; read by the officer and the approver.</div></div>' +
+        "</div></div>" +
+        '<div class="form-foot"><span class="note">Fields marked * are mandatory.</span>' +
+          '<a class="btn sec" href="#/requisitions">Cancel</a>' +
+          '<button class="btn" type="submit">Submit requisition</button></div>' +
+      "</form></div>";
+
+    return shell("requisitions", "<span>Workspace</span><span class='sep'>/</span><span>Requisitions</span><span class='sep'>/</span><b>New</b>", body);
+  }
+
+  function detailScreen(reqId, message, kind) {
+    var u = me();
+    var req = requisition(Number(reqId));
+    if (!req) return notFound();
+    if (!isStaff(u) && u.role !== "finance" && req.requesterId !== u.id) return forbidden();
+
+    var staff = isStaff(u);
+    var d = dept(req.deptId);
+    var order = orderOf(req.id);
+    var statement = comparative(req.id);
+    var vendors = DB.vendors.filter(function (v) { return v.status === "Active"; });
+
+    var flow = ["Submitted", "Under review", "Approved", "Ordered", "Received"];
+    var step = flow.indexOf(req.status);
+
+    var statementRows = statement.map(function (row) {
+      var v = vendor(row.quote.vendorId);
+      var action = "";
+      if (staff && !order && req.status === "Approved") {
+        action = '<form onsubmit="App.issueOrder(event,' + req.id + "," + row.quote.id + ')">' +
+          '<button class="btn ' + (row.lowest ? "sm" : "sec sm") + '" type="submit">Issue PO</button></form>';
+      }
+      return '<tr' + (row.lowest ? ' style="background:#fffdf7"' : "") + ">" +
+        '<td class="cell-main"><span class="badge ' + (row.lowest ? "b-l1" : "b-mut") + ' nodot">' + row.rank + "</span></td>" +
+        '<td data-label="Vendor"><div class="t-main">' + esc(v.name) + "</div>" +
+          '<div class="t-sub">' + esc(v.status) + " &middot; " + esc(v.gstin) + "</div></td>" +
+        '<td class="num" data-label="Amount"' + (row.lowest ? ' style="font-weight:650"' : "") + ">" + money(row.quote.amount) + "</td>" +
+        '<td class="num hide-sm" data-label="Delivery">' + row.quote.deliveryDays + " days</td>" +
+        '<td class="num" data-label="vs L1"' + (row.lowest ? ' style="color:var(--muted)"' : ' style="color:var(--bad)"') + ">" +
+          (row.lowest ? "&mdash;" : "+" + money(row.difference)) + "</td>" +
+        '<td class="cell-act">' + action + "</td></tr>";
+    }).join("");
+
+    var statementCard = '<div class="card"><div class="card-h"><h2>Comparative statement</h2>' +
+      (statement.length ? '<span class="badge b-l1">L1 &middot; ' + money(statement[0].quote.amount) + "</span>" : "") +
+      (staff && !order ? '<div class="acts"><a class="btn sec sm" href="#quote-form">+ Record quotation</a></div>' : "") +
+      "</div>" +
+      '<div class="card-b tight">' +
+      (statement.length
+        ? '<table class="stack"><thead><tr><th>Rank</th><th>Vendor</th><th class="num">Amount</th>' +
+          '<th class="num hide-sm">Delivery</th><th class="num">vs L1</th><th></th></tr></thead><tbody>' +
+          statementRows + "</tbody></table>"
+        : '<div class="card-b empty"><p>No quotation recorded yet</p>' +
+          '<p class="hint" style="margin-top:4px">Record at least two to build a comparative statement.</p></div>') +
+      "</div>" +
+      (statement.length && statement[0].quote.note
+        ? '<div class="card-b" style="border-top:1px solid var(--line);padding-top:13px">' +
+          '<div class="note"><b>' + esc(vendor(statement[0].quote.vendorId).name) + "</b> &middot; &ldquo;" +
+          esc(statement[0].quote.note) + "&rdquo;</div></div>" : "") +
+      "</div>";
+
+    var facts = '<div class="card"><div class="card-h"><h2>Requisition</h2>' +
+      '<span class="badge b-mut">' + esc(req.category) + "</span></div>" +
+      '<div class="card-b"><dl class="kv">' +
+        "<dt>Estimated cost</dt><dd>" + money(req.estimatedCost) + "</dd>" +
+        "<dt>Needed by</dt><dd>" + fmtDate(req.neededBy) + "</dd>" +
+        "<dt>Department</dt><dd>" + esc(d.name) + " (" + esc(d.code) + ")</dd>" +
+        "<dt>Budget available</dt><dd>" + money(available(d)) + " of " + money(d.annual) + "</dd>" +
+        '<dt>Justification</dt><dd style="font-weight:400">' + esc(req.justification) + "</dd>" +
+        (req.officerNote ? '<dt>Officer note</dt><dd style="font-weight:400">' + esc(req.officerNote) + "</dd>" : "") +
+      "</dl></div></div>";
+
+    var orderCard = "";
+    if (order) {
+      orderCard = '<div class="card"><div class="card-h"><h2>Purchase order</h2>' +
+        '<span class="badge ' + (order.status === "Received" ? "b-rec" : "b-ord") + '">' + order.status + "</span></div>" +
+        '<div class="card-b"><dl class="kv">' +
+          '<dt>Order number</dt><dd><span class="mono">' + esc(order.poNumber) + "</span></dd>" +
+          "<dt>Vendor</dt><dd>" + esc(vendor(order.vendorId).name) + "</dd>" +
+          "<dt>Amount</dt><dd>" + money(order.amount) + "</dd>" +
+          "<dt>Issued on</dt><dd>" + fmtDate(order.issuedOn) + "</dd>" +
+          (order.receivedOn ? "<dt>Received on</dt><dd>" + fmtDate(order.receivedOn) + "</dd>" : "") +
+        "</dl>" +
+        (staff && order.status === "Issued"
+          ? '<form onsubmit="App.receive(event,' + order.id + ')" style="margin-top:13px">' +
+            '<button class="btn ok" type="submit">Mark as received</button></form>' : "") +
+        "</div></div>";
+    }
+
+    var quoteForm = "";
+    if (staff && !order) {
+      var vendorOptions = vendors.map(function (v) {
+        return '<option value="' + v.id + '">' + esc(v.name) + " &middot; " + esc(v.category) + "</option>";
+      }).join("");
+      quoteForm = '<div class="card" id="quote-form"><div class="card-h"><h2>Record a quotation</h2></div>' +
+        '<form onsubmit="App.addQuotation(event,' + req.id + ')"><div class="card-b"><div class="form-grid">' +
+          '<div class="field"><label for="vendorId">Vendor<span class="req">*</span></label>' +
+            '<select id="vendorId" required><option value="">Choose an active vendor</option>' + vendorOptions + "</select></div>" +
+          '<div class="field"><label for="amount">Amount (&#8377;)<span class="req">*</span></label>' +
+            '<input id="amount" inputmode="decimal" required></div>' +
+          '<div class="field"><label for="deliveryDays">Delivery (days)</label>' +
+            '<input id="deliveryDays" type="number" min="1" value="7"></div>' +
+          '<div class="field"><label for="note">Note</label>' +
+            '<input id="note" placeholder="GST inclusive, warranty, quotation date"></div>' +
+        "</div></div>" +
+        '<div class="form-foot"><span class="note">One quotation per vendor per requisition.</span>' +
+        '<button class="btn" type="submit">Record quotation</button></div></form></div>';
+    }
+
+    var timeline = flow.map(function (name, i) {
+      var cls = step > i ? "done" : (step === i ? "now" : "");
+      var sub = name === "Submitted" ? fmtDate(req.createdAt)
+        : name === "Received" ? "closes the requisition" : "step " + (i + 1) + " of 5";
+      return '<li class="' + cls + '"><b>' + name + "</b>" + sub + "</li>";
+    }).join("");
+    if (req.status === "Rejected") {
+      timeline += '<li class="now" style="color:var(--bad)"><b style="color:var(--bad)">Rejected</b>the requisition is closed</li>';
+    }
+
+    var decisionCard = "";
+    if (staff && req.status !== "Ordered" && req.status !== "Received") {
+      decisionCard = '<div class="card"><div class="card-h"><h2>Record a decision</h2></div>' +
+        '<form onsubmit="App.decide(event,' + req.id + ')"><div class="card-b decision">' +
+          '<div class="radios">' +
+            '<label><input type="radio" name="decision" value="review"' + (req.status === "Submitted" ? " checked" : "") + "> Under review</label>" +
+            '<label><input type="radio" name="decision" value="approve"' + (req.status === "Under review" ? " checked" : "") + "> Approve</label>" +
+            '<label><input type="radio" name="decision" value="reject"> Reject</label>' +
+          "</div>" +
+          '<div class="field"><label for="officerNote">Note for the requester</label>' +
+            '<textarea id="officerNote" style="min-height:66px">' + esc(req.officerNote || "") + "</textarea></div>" +
+          '<button class="btn ok" type="submit" style="justify-content:center">Save decision</button>' +
+          '<div class="hint">' + (u.role === "approver"
+            ? "You may sanction the purchase."
+            : "An approver sanctions; an officer records the recommendation.") + "</div>" +
+        "</div></form></div>";
+    }
+
+    var body = head(esc(req.title),
+        '<span class="mono">' + esc(req.number) + "</span> &middot; " + esc(user(req.requesterId).name) +
+        " &middot; " + esc(d.name) + " &middot; raised " + fmtDate(req.createdAt),
+        '<a class="btn sec" href="#/requisitions">&larr; Back to list</a>' +
+        '<span class="badge ' + (BADGE[req.status] || "b-mut") + '" style="align-self:center;padding:6px 11px">' + req.status + "</span>") +
+      (message ? flashBlock(message, kind) : "") +
+      '<div class="split"><div style="display:flex;flex-direction:column;gap:14px">' +
+        statementCard + facts + orderCard + quoteForm +
+      '</div><div style="display:flex;flex-direction:column;gap:14px">' +
+        '<div class="card"><div class="card-h"><h2>Status</h2></div>' +
+          '<div class="card-b"><ul class="timeline">' + timeline + "</ul></div></div>" +
+        decisionCard +
+      "</div></div>";
+
+    return shell("requisitions",
+      "<span>Workspace</span><span class='sep'>/</span><a href='#/requisitions'>Requisitions</a><span class='sep'>/</span><b>" +
+      esc(req.number) + "</b>", body);
+  }
+
+  function deskScreen(message, kind) {
+    var u = me();
+    if (!isStaff(u)) return forbidden();
+    var queue = DB.requisitions.filter(function (r) {
+      return r.status === "Submitted" || r.status === "Under review" || r.status === "Approved";
+    }).sort(function (a, b) { return (b.createdAt || "").localeCompare(a.createdAt || ""); });
+
+    var counters = {
+      awaiting: DB.requisitions.filter(function (r) { return r.status === "Submitted"; }).length,
+      underReview: DB.requisitions.filter(function (r) { return r.status === "Under review"; }).length,
+      approved: DB.requisitions.filter(function (r) { return r.status === "Approved"; }).length,
+      openOrders: DB.orders.filter(function (o) { return o.status === "Issued"; }).length
+    };
+    var committed = DB.departments.reduce(function (sum, d) { return sum + d.committed; }, 0);
+
+    var rows = queue.map(function (r) {
+      return "<tr>" +
+        '<td class="cell-main"><div class="t-main">' + esc(r.title) + "</div>" +
+          '<div class="t-sub">' + esc(r.number) + " &middot; " + esc(user(r.requesterId).name) +
+          " &middot; needed " + fmtDate(r.neededBy) + "</div></td>" +
+        '<td class="hide-sm" data-label="Dept">' + esc(dept(r.deptId).code) + "</td>" +
+        '<td class="num" data-label="Estimated">' + money(r.estimatedCost) + "</td>" +
+        '<td class="num" data-label="Quotes">' + quotesOf(r.id).length + "</td>" +
+        '<td data-label="Status">' + badge(r.status) + "</td>" +
+        '<td class="cell-act"><a class="btn sec sm" href="#/requisitions/' + r.id + '">Review</a></td></tr>';
+    }).join("");
+
+    var budgetRows = DB.departments.map(function (d) {
+      var pct = d.annual ? Math.min(100, Math.round(d.committed * 100 / d.annual)) : 0;
+      return "<tr>" +
+        '<td class="cell-main"><div class="t-main">' + esc(d.code) + '</div><div class="t-sub">' + esc(d.name) + "</div></td>" +
+        '<td class="num" data-label="Annual">' + money(d.annual) + "</td>" +
+        '<td class="num" data-label="Committed">' + money(d.committed) + "</td>" +
+        '<td class="num" data-label="Available" style="color:var(--ok);font-weight:600">' + money(available(d)) + "</td>" +
+        '<td class="hide-sm"><div class="bar" style="margin:0"><span style="width:' + pct + '%"></span></div></td></tr>';
+    }).join("");
+
+    var body = head("Procurement desk", "Everything waiting on the purchase cell, newest first.",
+        '<a class="btn sec" href="#/vendors/new">+ Register vendor</a><a class="btn" href="#/orders">Open orders</a>') +
+      '<div class="stats">' +
+        stat("Awaiting review", counters.awaiting, "submitted, no decision yet", "amber", "&#9687;") +
+        stat("Under review", counters.underReview, "quotations being collected", "blue", "&#9636;") +
+        stat("Approved", counters.approved, "ready to order", "green", "&#10003;") +
+        stat("Open orders", counters.openOrders, "issued, not yet received", "purple", "&#9639;") +
+      "</div>" +
+      '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>Review queue</h2>' +
+      '<span class="badge b-rev">' + queue.length + " in the queue</span></div>" +
+      '<div class="card-b tight">' +
+      (queue.length
+        ? '<table class="stack"><thead><tr><th>Requisition</th><th class="hide-sm">Department</th>' +
+          '<th class="num">Estimated</th><th class="num">Quotes</th><th>Status</th><th></th></tr></thead><tbody>' +
+          rows + "</tbody></table>"
+        : '<div class="card-b empty"><p>The queue is empty</p>' +
+          '<p class="hint" style="margin-top:4px">Every requisition has been decided.</p></div>') +
+      "</div></div>" +
+      '<div class="card"><div class="card-h"><h2>Budget position</h2>' +
+      '<span class="badge b-mut">' + DB.departments.length + " departments</span>" +
+      '<div class="acts"><span class="hint hide-sm">' + money(committed) + " committed overall</span></div></div>" +
+      '<div class="card-b tight"><table class="stack"><thead><tr><th>Department</th>' +
+      '<th class="num">Annual</th><th class="num">Committed</th><th class="num">Available</th>' +
+      '<th class="hide-sm" style="width:150px">Used</th></tr></thead><tbody>' + budgetRows + "</tbody></table></div></div>";
+
+    return shell("desk", "<span>Workspace</span><span class='sep'>/</span><b>Procurement desk</b>", body,
+      message ? flashBlock(message, kind) : "");
+  }
+
+  function vendorsScreen(query, message, kind) {
+    var u = me();
+    var q = (query.q || "").toLowerCase();
+    var category = query.category || "";
+    var status = query.status || "";
+    var list = DB.vendors.filter(function (v) {
+      if (q && v.name.toLowerCase().indexOf(q) === -1) return false;
+      if (category && v.category !== category) return false;
+      if (status && v.status !== status) return false;
+      return true;
+    }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+    var rows = list.map(function (v) {
+      var action = isStaff(u)
+        ? '<form onsubmit="App.toggleVendor(event,' + v.id + ')"><button class="btn sec sm" type="submit">' +
+          (v.status === "Active" ? "Blacklist" : "Restore") + "</button></form>"
+        : "";
+      return "<tr>" +
+        '<td class="cell-main"><div class="t-main">' + esc(v.name) + '</div><div class="t-sub">' + esc(v.category) + "</div></td>" +
+        '<td class="hide-sm" data-label="Category">' + esc(v.category) + "</td>" +
+        '<td class="hide-sm" data-label="GSTIN"><span class="mono">' + esc(v.gstin) + "</span></td>" +
+        '<td class="hide-sm" data-label="Contact"><div class="t-sub">' + esc(v.email || "\u2014") + "</div>" +
+          '<div class="t-sub">' + esc(v.phone || "") + "</div></td>" +
+        '<td data-label="Status"><span class="badge ' + (v.status === "Active" ? "b-app" : "b-rej") + '">' + v.status + "</span></td>" +
+        '<td class="cell-act">' + action + "</td></tr>";
+    }).join("");
+
+    var filters = '<div class="card" style="margin-bottom:14px"><form class="card-b" onsubmit="App.filterVendors(event)" ' +
+      'style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">' +
+      '<div class="field" style="flex:1;min-width:200px"><label for="vq">Search by name</label>' +
+        '<input id="vq" value="' + esc(query.q || "") + '" placeholder="Vendor name"></div>' +
+      '<div class="field" style="min-width:170px"><label for="vc">Category</label><select id="vc">' +
+        '<option value="">All categories</option>' +
+        CATEGORIES.map(function (c) { return '<option value="' + c + '"' + (category === c ? " selected" : "") + ">" + c + "</option>"; }).join("") +
+      "</select></div>" +
+      '<div class="field" style="min-width:150px"><label for="vs">Status</label><select id="vs">' +
+        '<option value="">All</option>' +
+        '<option value="Active"' + (status === "Active" ? " selected" : "") + ">Active</option>" +
+        '<option value="Blacklisted"' + (status === "Blacklisted" ? " selected" : "") + ">Blacklisted</option>" +
+      "</select></div>" +
+      '<button class="btn sec" type="submit">Filter</button></form></div>';
+
+    var body = head("Vendors", "Registered suppliers the purchase cell may invite to quote.",
+        isStaff(u) ? '<a class="btn" href="#/vendors/new">+ Register vendor</a>' : "") +
+      (message ? flashBlock(message, kind) : "") + filters +
+      '<div class="card"><div class="card-h"><h2>Vendor list</h2>' +
+      '<span class="badge b-mut">' + list.length + " vendors</span></div>" +
+      '<div class="card-b tight">' +
+      (list.length
+        ? '<table class="stack"><thead><tr><th>Vendor</th><th class="hide-sm">Category</th>' +
+          '<th class="hide-sm">GSTIN</th><th class="hide-sm">Contact</th><th>Status</th><th></th></tr></thead><tbody>' +
+          rows + "</tbody></table>"
+        : '<div class="card-b empty"><p>No vendor matches</p>' +
+          '<p class="hint" style="margin-top:4px">Clear the filters or register a new vendor.</p></div>') +
+      "</div></div>";
+
+    return shell("vendors", "<span>Workspace</span><span class='sep'>/</span><b>Vendors</b>", body);
+  }
+
+  function newVendorScreen(message, kind, form) {
+    form = form || {};
+    var options = CATEGORIES.map(function (c) {
+      return '<option value="' + c + '"' + (form.category === c ? " selected" : "") + ">" + c + "</option>";
+    }).join("");
+    var body = head("Register a vendor", "A registered vendor can be invited to quote against a requisition.",
+        '<a class="btn sec" href="#/vendors">Cancel</a>') +
+      (message ? flashBlock(message, kind) : "") +
+      '<div class="card"><form onsubmit="App.addVendor(event)">' +
+        '<div class="card-h"><h2>Vendor details</h2></div>' +
+        '<div class="card-b"><div class="form-grid">' +
+          '<div class="field full"><label for="vname">Vendor name<span class="req">*</span></label>' +
+            '<input id="vname" required maxlength="140" value="' + esc(form.name || "") + '"></div>' +
+          '<div class="field"><label for="vcat">Category<span class="req">*</span></label>' +
+            '<select id="vcat" required>' + options + "</select></div>" +
+          '<div class="field"><label for="vgstin">GSTIN<span class="req">*</span></label>' +
+            '<input id="vgstin" required maxlength="15" minlength="15" value="' + esc(form.gstin || "") + '">' +
+            '<div class="hint">Exactly 15 characters.</div></div>' +
+          '<div class="field"><label for="vemail">E-mail</label>' +
+            '<input id="vemail" type="email" value="' + esc(form.email || "") + '"></div>' +
+          '<div class="field"><label for="vphone">Telephone</label>' +
+            '<input id="vphone" value="' + esc(form.phone || "") + '"></div>' +
+        "</div></div>" +
+        '<div class="form-foot"><span class="note">The vendor starts with the status Active.</span>' +
+          '<a class="btn sec" href="#/vendors">Cancel</a>' +
+          '<button class="btn" type="submit">Register vendor</button></div>' +
+      "</form></div>";
+    return shell("vendors", "<span>Workspace</span><span class='sep'>/</span><a href='#/vendors'>Vendors</a><span class='sep'>/</span><b>New</b>", body);
+  }
+
+  function ordersScreen(message, kind) {
+    var u = me();
+    var list = DB.orders.filter(function (o) {
+      if (isStaff(u) || u.role === "finance") return true;
+      var r = requisition(o.requisitionId);
+      return r && r.requesterId === u.id;
+    }).sort(function (a, b) { return b.id - a.id; });
+
+    var rows = list.map(function (o) {
+      var req = requisition(o.requisitionId);
+      var action = "";
+      if (isStaff(u) && o.status === "Issued") {
+        action = '<form onsubmit="App.receive(event,' + o.id + ')"><button class="btn sec sm" type="submit">Mark received</button></form>';
+      } else if (o.receivedOn) {
+        action = '<span class="t-sub">' + fmtDate(o.receivedOn) + "</span>";
+      }
+      return "<tr>" +
+        '<td class="cell-main"><div class="t-main mono">' + esc(o.poNumber) + "</div>" +
+          '<div class="t-sub">' + esc(req ? req.title : "") + "</div></td>" +
+        '<td class="hide-sm" data-label="Vendor">' + esc(vendor(o.vendorId).name) + "</td>" +
+        '<td class="num" data-label="Amount">' + money(o.amount) + "</td>" +
+        '<td class="hide-sm" data-label="Issued">' + fmtDate(o.issuedOn) + "</td>" +
+        '<td data-label="Status"><span class="badge ' + (o.status === "Received" ? "b-rec" : "b-ord") + '">' + o.status + "</span></td>" +
+        '<td class="cell-act">' + action + "</td></tr>";
+    }).join("");
+
+    var body = head("Purchase orders", list.length + " order" + (list.length === 1 ? "" : "s") + " issued.",
+        "") +
+      (message ? flashBlock(message, kind) : "") +
+      '<div class="card"><div class="card-h"><h2>Issued orders</h2>' +
+      '<span class="badge b-mut">' + list.length + "</span></div>" +
+      '<div class="card-b tight">' +
+      (list.length
+        ? '<table class="stack"><thead><tr><th>Order</th><th class="hide-sm">Vendor</th>' +
+          '<th class="num">Amount</th><th class="hide-sm">Issued</th><th>Status</th><th></th></tr></thead><tbody>' +
+          rows + "</tbody></table>"
+        : '<div class="card-b empty"><p>No purchase order yet</p>' +
+          '<p class="hint" style="margin-top:4px">An order is issued from an approved requisition, against a chosen quotation.</p></div>') +
+      "</div></div>";
+
+    return shell("orders", "<span>Workspace</span><span class='sep'>/</span><b>Purchase orders</b>", body);
+  }
+
+  function aboutScreen() {
+    var body = head("About CampusProcure", "College Procurement Management System &middot; v1.0",
+        '<a class="btn sec" href="#/dashboard">Back</a>') +
+      '<div class="card"><div class="card-b">' +
+        "<p>This is the front-end build of CampusProcure. It runs entirely in your browser: no server, " +
+        "no database, no network requests. Every requisition, quotation, order and budget figure you " +
+        "create is stored in this browser's local storage, so it survives a refresh but belongs to this " +
+        "device and this browser only.</p>" +
+        '<p style="margin-top:12px">The rules are the ones from the software requirements specification: ' +
+        "one quotation per vendor per requisition, one purchase order per requisition, a purchase order " +
+        "may never exceed the department's available balance, only the approver may sanction, and a " +
+        "blacklisted vendor cannot quote.</p>" +
+        '<p style="margin-top:12px"><b>Reset demo data</b> in the sidebar puts the six sample "}' +
+        "requisitions, three departments, three accounts and three vendors back.</p>" +
+        '<div class="demo-note" style="text-align:left;padding:0;margin-top:14px">' +
+        "Front-end only: passwords are checked in the browser and are not secured. Use this build for " +
+        "demonstration, not for real procurement.</div>" +
+      "</div></div>";
+    return shell("", "<span>Workspace</span><span class='sep'>/</span><b>About</b>", body);
+  }
+
+  function forbidden() {
+    return '<div style="min-height:100vh;display:grid;place-items:center;padding:24px">' +
+      '<div class="card" style="max-width:430px;width:100%;text-align:center;padding:34px 26px">' +
+      '<div class="s-logo" style="margin:0 auto 14px;width:40px;height:40px;font-size:17px;border-radius:11px">403</div>' +
+      '<h1 style="margin-bottom:6px">Not allowed</h1>' +
+      '<p class="hint" style="margin-bottom:18px">Your role does not permit this action.</p>' +
+      '<a class="btn" href="#/dashboard" style="justify-content:center">Back to CampusProcure</a></div></div>';
+  }
+
+  function notFound() {
+    return '<div style="min-height:100vh;display:grid;place-items:center;padding:24px">' +
+      '<div class="card" style="max-width:430px;width:100%;text-align:center;padding:34px 26px">' +
+      '<div class="s-logo" style="margin:0 auto 14px;width:40px;height:40px;font-size:17px;border-radius:11px">404</div>' +
+      '<h1 style="margin-bottom:6px">Page not found</h1>' +
+      '<p class="hint" style="margin-bottom:18px">The page or record you asked for does not exist.</p>' +
+      '<a class="btn" href="#/dashboard" style="justify-content:center">Back to CampusProcure</a></div></div>';
+  }
+
+  // ------------------------------------------------------------------ router
+  var pendingFlash = null;
+
+  function flash(message, kind) { pendingFlash = message ? { message: message, kind: kind || "ok" } : null; }
+
+  function parseHash() {
+    var raw = (location.hash || "#/login").replace(/^#/, "");
+    var parts = raw.split("?");
+    var path = parts[0] || "/login";
+    var query = {};
+    (parts[1] || "").split("&").forEach(function (pair) {
+      if (!pair) return;
+      var kv = pair.split("=");
+      query[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || "").replace(/\+/g, " "));
+    });
+    return { path: path, query: query };
+  }
+
+  function render() {
+    var route = parseHash();
+    var u = me();
+    var message = pendingFlash ? pendingFlash.message : null;
+    var kind = pendingFlash ? pendingFlash.kind : "ok";
+    pendingFlash = null;
+
+    var html;
+
+    if (!u && route.path !== "/register" && route.path !== "/about") {
+      html = loginScreen(message, kind);
+    } else if (route.path === "/login") {
+      html = u ? dashboardScreen() : loginScreen(message, kind);
+    } else if (route.path === "/register") {
+      html = registerScreen(message, kind);
+    } else if (route.path === "/about") {
+      html = aboutScreen();
+    } else if (route.path === "/dashboard") {
+      html = dashboardScreen(message, kind);
+    } else if (route.path === "/requisitions") {
+      html = requisitionsScreen(route.query);
+    } else if (route.path === "/requisitions/new") {
+      html = newRequisitionScreen(message, kind);
+    } else if (/^\/requisitions\/\d+$/.test(route.path)) {
+      html = detailScreen(route.path.split("/")[2], message, kind);
+    } else if (route.path === "/desk") {
+      html = deskScreen(message, kind);
+    } else if (route.path === "/vendors") {
+      html = vendorsScreen(route.query, message, kind);
+    } else if (route.path === "/vendors/new") {
+      html = newVendorScreen(message, kind);
+    } else if (route.path === "/orders") {
+      html = ordersScreen(message, kind);
+    } else {
+      html = notFound();
+    }
+
+    document.getElementById("root").innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  function go(hash) {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  }
+
+  // ------------------------------------------------------------------ actions
+  var App = {
+    login: function (event) {
+      event.preventDefault();
+      var email = document.getElementById("email").value.trim().toLowerCase();
+      var password = document.getElementById("password").value;
+      var u = DB.users.find(function (x) { return x.email === email; });
+      if (!u || u.hash !== hash(password)) {
+        document.getElementById("root").innerHTML = loginScreen("E-mail or password is incorrect.", "bad");
+        return;
+      }
+      DB.session = u.id;
+      save();
+      flash("Signed in as " + u.name + ".");
+      go(isStaff(u) ? "#/desk" : "#/dashboard");
+    },
+
+    register: function (event) {
+      event.preventDefault();
+      var name = document.getElementById("rname").value.trim();
+      var email = document.getElementById("remail").value.trim().toLowerCase();
+      var deptId = Number(document.getElementById("rdept").value);
+      var password = document.getElementById("rpass").value;
+      var form = { name: name, email: email, deptId: deptId };
+
+      if (!name) return showRegister("Name is required.", form);
+      if (email.indexOf("@") === -1 || email.indexOf(".") === -1) return showRegister("Enter a valid e-mail address.", form);
+      if (password.length < 8) return showRegister("Password must be at least 8 characters.", form);
+      if (DB.users.some(function (u) { return u.email === email; })) return showRegister("An account with that e-mail already exists.", form);
+
+      DB.users.push({ id: nextId(DB.users), name: name, email: email, hash: hash(password), role: "requester", deptId: deptId });
+      save();
+      flash("Account created. Sign in to raise your first requisition.");
+      go("#/login");
+    },
+
+    logout: function () {
+      DB.session = null;
+      save();
+      flash("You have been signed out.");
+      go("#/login");
+    },
+
+    reset: function () {
+      if (!confirm("Reset the demonstration data? Everything you added in this browser will be removed.")) return;
+      DB = blankDB();
+      seed();
+      save();
+      flash("Demonstration data restored.");
+      go("#/login");
+    },
+
+    search: function (event) {
+      event.preventDefault();
+      var value = document.getElementById("globalSearch").value.trim();
+      go("#/requisitions" + (value ? "?q=" + encodeURIComponent(value) : ""));
+    },
+
+    filter: function (event) {
+      event.preventDefault();
+      var params = [];
+      var q = document.getElementById("fq").value.trim();
+      var status = document.getElementById("fs").value;
+      var category = document.getElementById("fc").value;
+      if (q) params.push("q=" + encodeURIComponent(q));
+      if (status) params.push("status=" + encodeURIComponent(status));
+      if (category) params.push("category=" + encodeURIComponent(category));
+      go("#/requisitions" + (params.length ? "?" + params.join("&") : ""));
+    },
+
+    filterVendors: function (event) {
+      event.preventDefault();
+      var params = [];
+      var q = document.getElementById("vq").value.trim();
+      var category = document.getElementById("vc").value;
+      var status = document.getElementById("vs").value;
+      if (q) params.push("q=" + encodeURIComponent(q));
+      if (category) params.push("category=" + encodeURIComponent(category));
+      if (status) params.push("status=" + encodeURIComponent(status));
+      go("#/vendors" + (params.length ? "?" + params.join("&") : ""));
+    },
+
+    createRequisition: function (event) {
+      event.preventDefault();
+      var form = {
+        title: document.getElementById("title").value,
+        category: document.getElementById("category").value,
+        neededBy: document.getElementById("neededBy").value,
+        estimatedCost: document.getElementById("estimatedCost").value,
+        justification: document.getElementById("justification").value
+      };
+      var result = createRequisition(form);
+      if (result.error) {
+        document.getElementById("root").innerHTML = newRequisitionScreen(result.error, "bad", form);
+        return;
+      }
+      flash("Requisition " + result.ok.number + " submitted to the purchase cell.");
+      go("#/requisitions/" + result.ok.id);
+    },
+
+    addQuotation: function (event, reqId) {
+      event.preventDefault();
+      var result = addQuotation(reqId, {
+        vendorId: document.getElementById("vendorId").value,
+        amount: document.getElementById("amount").value,
+        deliveryDays: document.getElementById("deliveryDays").value,
+        note: document.getElementById("note").value
+      });
+      flash(result.error || result.ok, result.error ? "bad" : "ok");
+      document.getElementById("root").innerHTML = detailScreen(reqId, pendingFlash.message, pendingFlash.kind);
+      pendingFlash = null;
+    },
+
+    decide: function (event, reqId) {
+      event.preventDefault();
+      var chosen = document.querySelector('input[name="decision"]:checked');
+      var note = document.getElementById("officerNote").value;
+      var result = decide(reqId, chosen ? chosen.value : "", note);
+      flash(result.error || result.ok, result.error ? "bad" : "ok");
+      document.getElementById("root").innerHTML = detailScreen(reqId, pendingFlash.message, pendingFlash.kind);
+      pendingFlash = null;
+    },
+
+    issueOrder: function (event, reqId, quotationId) {
+      event.preventDefault();
+      var result = issueOrder(reqId, quotationId);
+      flash(result.error || result.ok, result.error ? "bad" : "ok");
+      document.getElementById("root").innerHTML = detailScreen(reqId, pendingFlash.message, pendingFlash.kind);
+      pendingFlash = null;
+    },
+
+    receive: function (event, orderId) {
+      event.preventDefault();
+      var result = receiveOrder(orderId);
+      flash(result.error || result.ok, result.error ? "bad" : "ok");
+      render();
+    },
+
+    toggleVendor: function (event, vendorId) {
+      event.preventDefault();
+      var result = toggleVendor(vendorId);
+      flash(result.error || result.ok, result.error ? "bad" : "ok");
+      render();
+    },
+
+    addVendor: function (event) {
+      event.preventDefault();
+      var form = {
+        name: document.getElementById("vname").value,
+        category: document.getElementById("vcat").value,
+        gstin: document.getElementById("vgstin").value,
+        email: document.getElementById("vemail").value,
+        phone: document.getElementById("vphone").value
+      };
+      var result = addVendor(form);
+      if (result.error) {
+        document.getElementById("root").innerHTML = newVendorScreen(result.error, "bad", form);
+        return;
+      }
+      flash(result.ok);
+      go("#/vendors");
+    }
+  };
+
+  function showRegister(message, form) {
+    document.getElementById("root").innerHTML = registerScreen(message, "bad", form);
+  }
+
+  // ------------------------------------------------------------------ boot
+  window.App = App;
+  DB = load();
+  window.addEventListener("hashchange", render);
+  if (!location.hash) location.hash = "#/login";
+  render();
+})();
+</script>
+</body>
+</html>
