@@ -1,4 +1,5 @@
 # Procurement Management System (PMS)
+https://opkrn.github.io/PMS/
 
 An offline-first procurement workflow prototype for Windows, Linux, and Android. The Windows/Linux desktop UI uses Tkinter; the Android UI uses Kivy. Both use the same SQLite business-rule layer. Each device has its own local database; there is no cross-device synchronization.
 
